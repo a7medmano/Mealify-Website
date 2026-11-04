@@ -1,0 +1,327 @@
+@media screen and (min-width: 576px) {
+  .navbar {
+    position: sticky;
+    background-color: #fff;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 9;
+  }
+  .navbar .container {
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .logo {
+    align-self: flex-start;
+  }
+
+  .dark-mood {
+    align-self: flex-start;
+  }
+  .links ul {
+    display: flex;
+    flex-flow: row nowrap;
+
+    align-items: flex-end;
+  }
+  .links ul li {
+    padding: 0 10px;
+  }
+
+  .container-chefs .item-chefs {
+    width: 500px;
+  }
+
+  .contact .container {
+    width: 550px;
+  }
+
+  .end .container .contact .subscribe div form {
+    display: flex;
+    flex-flow: row nowrap;
+  }
+
+  .end .container .contact .subscribe div form input {
+    flex-grow: 0.9;
+    padding: 10px 10px;
+  }
+  .end .container .contact .subscribe div form button {
+    padding: 10px 10px;
+    flex-grow: 0.01;
+
+    align-self: self-start;
+  }
+
+  .container {
+    width: 550px;
+  }
+}
+
+@media screen and (min-width: 769px) {
+  .header .image-cotent {
+    width: 700px;
+  }
+
+  .container-chefs {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .container-chefs .item-chefs {
+    width: 300px;
+  }
+
+  .gallery .container .parent-item {
+    display: flex;
+    flex-flow: column wrap;
+
+    justify-content: start;
+
+    padding: 15px 0;
+  
+    height: 1500px;
+  }
+
+  .gallery-item {
+    width: 300px;
+  }
+
+  .contact .container {
+    width: 700px;
+  }
+  .contact .container .links-contact {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    align-content: center;
+  }
+  .contact .container .links-contact .links-contact-item {
+    width: 340px;
+  }
+  .contact .container .form form {
+    width: 700px;
+  }
+
+  .vip-item {
+    padding: 25px 20px 25px 20px;
+  }
+
+  .end .container {
+    display: flex;
+    flex-flow: row nowrap;
+  }
+
+  .container {
+    width: 700px;
+  }
+}
+
+@media screen and (min-width: 993px) {
+  .navbar .container {
+    width: 90%;
+    margin: 20px auto;
+
+    padding: 0;
+  }
+
+  .container {
+    width: 100%;
+    margin: 0 auto;
+    padding: 40px 0;
+  }
+  .header {
+    text-align: start;
+  }
+  .header .container {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .header .image-cotent {
+    width: 400px;
+  }
+
+  .header .content a {
+    border-top-right-radius: 30px;
+    border-top-left-radius: 0;
+    border-bottom-right-radius: 30px;
+    border-bottom-left-radius: 30px;
+  }
+
+  .container-chefs {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: space-evenly;
+    align-items: center;
+  }
+
+  .contact .container {
+    width: 950px;
+  }
+  .contact .container .links-contact {
+    justify-content: space-between;
+  }
+
+  .contact .container .links-contact .links-contact-item {
+    width: 470px;
+  }
+  .contact .container .form form {
+    width: 950px;
+  }
+  .form div div {
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: space-between;
+  }
+  .form div div input {
+    width: 470px;
+  }
+  .vip-item {
+    padding: 20px 20px 20px 20px;
+  }
+  .container {
+    width: 950px;
+  }
+}
+@media screen and (min-width: 1200px) {
+  .navbar .container {
+    width: 95%;
+    margin: 0 auto;
+    padding: 20px 0;
+
+    padding: 0;
+  }
+  .logo {
+    align-self: center;
+  }
+  .dark-mood {
+    align-self: center;
+  }
+  .links ul li {
+    padding: 0 20px;
+  }
+  .links ul a {
+    text-decoration: none;
+  }
+  .links ul a:hover {
+    text-decoration: underline #ce1212 2px;
+  }
+  #vip {
+    color: black;
+    text-decoration: underline #ce1212 2px;
+  }
+  .container {
+    width: 90%;
+    margin: 0 auto;
+    padding: 80px 0;
+  }
+
+  .header .container {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header .image-cotent {
+    width: 500px;
+  }
+  .container-chefs .item-chefs {
+    width: 350px;
+  }
+
+  .contact .container {
+    width: 1100px;
+  }
+
+  .contact .container .links-contact .links-contact-item {
+    width: 540px;
+  }
+  .contact .container .form form {
+    width: 1100px;
+  }
+
+  .form div div input {
+    width: 540px;
+  }
+
+  .end .container {
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: space-between;
+
+    margin: 0 auto;
+  }
+
+  .end .container .first {
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: space-between;
+    width: 70%;
+  }
+  .end .container .second {
+    width: 20%;
+  }
+
+  .end .container .first .social {
+    width: 40%;
+  }
+
+  .end .container .first .contact {
+    width: 40%;
+  }
+
+  .container {
+    width: 1100px;
+  }
+}
+@media screen and (min-width: 1400px) {
+  .container {
+    width: 95%;
+    margin: 0 auto;
+    padding: 100px 0;
+  }
+
+  .header .container {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header .image-cotent {
+    width: 550px;
+  }
+  .container-chefs {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .container-chefs .item-chefs {
+    width: 400px;
+  }
+
+  .contact .container {
+    width: 1300px;
+  }
+
+  .contact .container .links-contact .links-contact-item {
+    width: 640px;
+  }
+  .contact .container .form form {
+    width: 1300px;
+  }
+
+  .form div div input {
+    width: 640px;
+  }
+  .container {
+    width: 1300px;
+  }
+}
