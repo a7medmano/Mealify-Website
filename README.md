@@ -39,3 +39,24 @@ Responsive restaurant landing page built with HTML, CSS and JavaScript.
    `https://YOUR-USERNAME.github.io/mealify-website/`
 
 Keep `index.html`, `Css`, `image`, `webfonts`, and `js` together in the repository so all relative paths continue to work.
+
+## Rate limiting
+
+The two endpoints that write (`POST /api/contact`, `POST /api/newsletter`) share one fixed window of ten
+requests in ten minutes per address. The eleventh answers 429 with a `Retry-After` header and a problem
+document, and the refused request stores nothing.
+`The_eleventh_write_in_ten_minutes_is_refused_and_stores_nothing` proves it by counting the table after
+the refusal, not by reading the status code alone.
+
+The README previously said the limiter "does not trip". That was wrong about this project: the limiter
+worked, but no refusal carried `Retry-After`, and the probe that produced the claim had been aimed at
+the Weather project's forecast endpoint, which had no limit attached. Both halves are fixed, and the
+missing header is now set in `OnRejected` where it can be read and tested.
+
+### The bucket was shared by everyone
+
+The first version keyed the limiter on the connection's address, which behind Cloudflare is the edge
+rather than the visitor, so all visitors shared one budget of ten writes. The key is now
+`CF-Connecting-IP`, with the first `X-Forwarded-For` hop as the fallback, and
+`One_caller_exhausting_the_limit_does_not_refuse_another` proves one caller's exhausted budget does
+not refuse another.

@@ -1,0 +1,18 @@
+// The palette these pages are built from, named once. The accent and its two darker shades were
+// spelled three ways in the original stylesheets (#ce1212, #e61414, #cf1717), and white twice
+// (#fff and #ffffff); a conversion that leaves those as literals is a rename, not a conversion.
+$accent: #ce1212;
+$accent-hover: #e61414;
+$accent-dark: #cf1717;
+$ink: #212529;
+$ink-deep: #171717;
+$heading: #37373f;
+$paper: #fff;
+$soft: #f5f5f5;
+$soft-alt: #f4f4f4;
+$silver: #eeeeee;
+$accent-alt: #d22626;
+
+$font-body: "Inter", sans-serif;
+$font-display: "Amatic SC", sans-serif;
+$font-ui: "Open Sans", sans-serif;

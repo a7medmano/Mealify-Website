@@ -1,7 +1,14 @@
+@use 'tokens' as t;
+
+// Moved out of public/Css, where it was loaded verbatim by index.html: not compiled, not
+// minified, and in media.css's case loaded twice to win the cascade. The order it was
+// loaded in is the order the partials are imported in styles.scss, so the cascade is the
+// same without the second request.
+
 @media screen and (min-width: 576px) {
   .navbar {
     position: sticky;
-    background-color: #fff;
+    background-color: t.$paper;
     top: 0;
     left: 0;
     right: 0;
@@ -209,11 +216,11 @@
     text-decoration: none;
   }
   .links ul a:hover {
-    text-decoration: underline #ce1212 2px;
+    text-decoration: underline t.$accent 2px;
   }
   #vip {
     color: black;
-    text-decoration: underline #ce1212 2px;
+    text-decoration: underline t.$accent 2px;
   }
   .container {
     width: 90%;

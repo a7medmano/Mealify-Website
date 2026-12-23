@@ -1,3 +1,6 @@
+// Moved out of public/Css. This file already worked from custom properties, so it needs no
+// token rewrite: its :root block is where the runtime theme values come from.
+
 :root {
   color-scheme: light;
   --page-bg: #ffffff;

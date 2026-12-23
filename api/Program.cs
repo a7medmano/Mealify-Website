@@ -41,19 +41,21 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        // A refusal that says when to come back is the difference between a retry and a bug report.
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            context.HttpContext.Response.Headers.RetryAfter =
+                ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        await ErrorHandling.WriteProblem(context.HttpContext, StatusCodes.Status429TooManyRequests,
+            "Too many requests", "Too many requests from this address. Wait a moment and try again.");
+    };
     // The two public forms. Generous enough that a person typing slowly never sees it, tight enough
     // that a script cannot fill the table.
     options.AddPolicy("write", context => RateLimitPartition.GetFixedWindowLimiter(
-        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+        CallerAddress.Of(context), _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = 10,
-            Window = TimeSpan.FromMinutes(10),
-            QueueLimit = 0
-        }));
-    options.AddPolicy("write-ceiling", context => RateLimitPartition.GetFixedWindowLimiter(
-        "write-ceiling", _ => new FixedWindowRateLimiterOptions
-        {
-            PermitLimit = 120,
             Window = TimeSpan.FromMinutes(10),
             QueueLimit = 0
         }));
@@ -134,3 +136,28 @@ app.Use(async (ctx, next) =>
 });
 
 app.Run();
+
+// The test project hosts the API in process; this makes the top-level Program visible to it.
+public partial class Program { }
+
+/// <summary>
+/// Who the request came from, for the rate limiter's partition key.
+///
+/// Cloudflare sits in front of this service, so the socket address is the edge, not the visitor:
+/// keying on it put every visitor in one bucket, where thirty requests a minute from anybody locked
+/// everybody else out. The visitor's address is the header Cloudflare sets, and the first hop of
+/// X-Forwarded-For is the fallback for a deployment without it.
+/// </summary>
+public static class CallerAddress
+{
+    public static string Of(HttpContext context)
+    {
+        var cloudflare = context.Request.Headers["CF-Connecting-IP"].ToString();
+        if (!string.IsNullOrWhiteSpace(cloudflare)) return cloudflare.Trim();
+
+        var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();
+        if (!string.IsNullOrWhiteSpace(forwarded)) return forwarded.Split(',')[0].Trim();
+
+        return context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    }
+}
