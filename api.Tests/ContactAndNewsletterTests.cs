@@ -221,4 +221,41 @@ public sealed class ContactAndNewsletterTests : IDisposable
             email => email == "eleventh@example.com");
     }
 
+    /// <summary>
+    /// Protects visitors from each other: the write limit is per caller, not one bucket for everyone.
+    /// Keyed on the socket address, which is the edge proxy in production, one person's ten writes
+    /// refused everybody else for ten minutes.
+    /// </summary>
+    [Fact]
+    public async Task One_caller_exhausting_the_limit_does_not_refuse_another()
+    {
+        for (var i = 0; i < 10; i++)
+        {
+            var created = await PostAs("198.51.100.1", $"first{i}@example.com");
+            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        }
+
+        var refused = await PostAs("198.51.100.1", "eleventh@example.com");
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+
+        var someoneElse = await PostAs("198.51.100.2", "another@example.com");
+        Assert.Equal(HttpStatusCode.Created, someoneElse.StatusCode);
+    }
+
+    /// <summary>Sends one contact message as a particular visitor, by the header the edge sets.</summary>
+    private Task<HttpResponseMessage> PostAs(string caller, string email)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/contact")
+        {
+            Content = JsonContent.Create(new
+            {
+                name = "Test Person",
+                email,
+                subject = "A table",
+                message = "A table for two on Saturday, please."
+            })
+        };
+        request.Headers.Add("CF-Connecting-IP", caller);
+        return _client.SendAsync(request);
+    }
 }

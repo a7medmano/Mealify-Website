@@ -52,3 +52,11 @@ The README previously said the limiter "does not trip". That was wrong about thi
 worked, but no refusal carried `Retry-After`, and the probe that produced the claim had been aimed at
 the Weather project's forecast endpoint, which had no limit attached. Both halves are fixed, and the
 missing header is now set in `OnRejected` where it can be read and tested.
+
+### The bucket was shared by everyone
+
+The first version keyed the limiter on the connection's address, which behind Cloudflare is the edge
+rather than the visitor, so all visitors shared one budget of ten writes. The key is now
+`CF-Connecting-IP`, with the first `X-Forwarded-For` hop as the fallback, and
+`One_caller_exhausting_the_limit_does_not_refuse_another` proves one caller's exhausted budget does
+not refuse another.
