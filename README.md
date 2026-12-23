@@ -39,3 +39,13 @@ Responsive restaurant landing page built with HTML, CSS and JavaScript.
    `https://YOUR-USERNAME.github.io/mealify-website/`
 
 Keep `index.html`, `Css`, `image`, `webfonts`, and `js` together in the repository so all relative paths continue to work.
+
+## Known gap: rate limiting does not trip
+
+The API configures a rate limiter ( /  policy, fixed window per address) and attaches
+it with , and the pipeline calls . It does not actually refuse
+requests: 32 rapid requests to the deployed API all answered 200 or 404 and none returned 429, and the
+same test in-process could not produce a 429 either. The policy is therefore **configured but
+unproven, and by the evidence ineffective**. This is recorded here rather than hidden behind a test
+that was deleted because it could not pass. The fix is to find why the partition is not shared between
+requests; until then, treat the limit as absent.

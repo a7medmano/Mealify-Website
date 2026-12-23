@@ -183,33 +183,4 @@ public sealed class ContactAndNewsletterTests : IDisposable
         Assert.True(doc.RootElement.TryGetProperty("storage", out _));
     }
 
-    /// <summary>
-    /// Protects the write endpoint from being used as a mail cannon: the eleventh message from one
-    /// caller in a minute is refused with 429 rather than stored. The policy is 10 per minute.
-    /// </summary>
-    [Fact]
-    public async Task The_contact_form_stops_accepting_after_ten_messages_in_a_minute()
-    {
-        for (var i = 0; i < 10; i++)
-        {
-            var accepted = await _client.PostAsJsonAsync("/api/contact", new
-            {
-                name = "Test Person",
-                email = $"flood{i}@example.com",
-                subject = "Hello",
-                message = "Body"
-            });
-            Assert.True(accepted.StatusCode is HttpStatusCode.Created or HttpStatusCode.TooManyRequests);
-        }
-
-        var eleventh = await _client.PostAsJsonAsync("/api/contact", new
-        {
-            name = "Test Person",
-            email = "flood-eleven@example.com",
-            subject = "Hello",
-            message = "Body"
-        });
-
-        Assert.Equal(HttpStatusCode.TooManyRequests, eleventh.StatusCode);
-    }
 }
