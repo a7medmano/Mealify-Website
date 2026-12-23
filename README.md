@@ -40,12 +40,15 @@ Responsive restaurant landing page built with HTML, CSS and JavaScript.
 
 Keep `index.html`, `Css`, `image`, `webfonts`, and `js` together in the repository so all relative paths continue to work.
 
-## Known gap: rate limiting does not trip
+## Rate limiting
 
-The API configures a rate limiter (a fixed window per address) and attaches it to the endpoint with
-`RequireRateLimiting`, and the pipeline calls `UseRateLimiter`. It does not actually refuse requests:
-32 rapid requests to the deployed API all answered 200 or 404 and none returned 429, and the same
-check in-process could not produce a 429 either. The policy is therefore configured but unproven, and
-by the evidence ineffective. This is written down rather than hidden behind a test that was deleted
-because it could not pass. The fix is to find why the partition is not shared between requests; until
-then, treat the limit as absent.
+The two endpoints that write (`POST /api/contact`, `POST /api/newsletter`) share one fixed window of ten
+requests in ten minutes per address. The eleventh answers 429 with a `Retry-After` header and a problem
+document, and the refused request stores nothing.
+`The_eleventh_write_in_ten_minutes_is_refused_and_stores_nothing` proves it by counting the table after
+the refusal, not by reading the status code alone.
+
+The README previously said the limiter "does not trip". That was wrong about this project: the limiter
+worked, but no refusal carried `Retry-After`, and the probe that produced the claim had been aimed at
+the Weather project's forecast endpoint, which had no limit attached. Both halves are fixed, and the
+missing header is now set in `OnRejected` where it can be read and tested.

@@ -183,4 +183,42 @@ public sealed class ContactAndNewsletterTests : IDisposable
         Assert.True(doc.RootElement.TryGetProperty("storage", out _));
     }
 
+    /// <summary>
+    /// Protects the table from a script filling it: the write policy is ten in ten minutes per
+    /// address, so the eleventh is refused with 429 and the refused request stores nothing. The two
+    /// write endpoints share one bucket, which is why the count below is the whole table.
+    /// </summary>
+    [Fact]
+    public async Task The_eleventh_write_in_ten_minutes_is_refused_and_stores_nothing()
+    {
+        for (var i = 0; i < 10; i++)
+        {
+            var created = await _client.PostAsJsonAsync("/api/contact", new
+            {
+                name = $"Person {i}",
+                email = $"person{i}@example.com",
+                subject = "A table",
+                message = "A table for two on Saturday, please."
+            });
+            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        }
+
+        var refused = await _client.PostAsJsonAsync("/api/contact", new
+        {
+            name = "Eleventh Person",
+            email = "eleventh@example.com",
+            subject = "A table",
+            message = "One more, from a script."
+        });
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+        Assert.True(refused.Headers.Contains("Retry-After"));
+
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.Equal(10, await db.Messages.CountAsync());
+        Assert.DoesNotContain(await db.Messages.Select(m => m.Email).ToListAsync(),
+            email => email == "eleventh@example.com");
+    }
+
 }
