@@ -21,6 +21,8 @@ jobs:
         run: dotnet restore api/Mealify.Api.csproj
       - name: Build
         run: dotnet build api/Mealify.Api.csproj --no-restore -warnaserror
+      - name: Test
+        run: dotnet test api.Tests/Mealify.Api.Tests.csproj --logger "console;verbosity=normal"
 
   web:
     name: Web build
