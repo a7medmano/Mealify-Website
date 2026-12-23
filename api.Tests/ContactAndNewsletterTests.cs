@@ -120,7 +120,7 @@ public sealed class ContactAndNewsletterTests : IDisposable
         var first = await _client.PostAsJsonAsync("/api/newsletter", new { email = "news@example.com" });
         var second = await _client.PostAsJsonAsync("/api/newsletter", new { email = "NEWS@example.com" });
 
-        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
         Assert.Contains("alreadySubscribed", await second.Content.ReadAsStringAsync());
 
