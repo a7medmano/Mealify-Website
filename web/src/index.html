@@ -15,6 +15,10 @@
     <link rel="stylesheet" href="Css/all.min.css" />
     <link rel="stylesheet" href="Css/media.css" />
     <link rel="stylesheet" href="Css/style.css" />
+    <!-- media.css is loaded twice on purpose: the original page did it, and it is what puts the
+         desktop rules after style.css. With one copy the base column layout in style.css wins and
+         the header collapses into a run-together string. -->
+    <link rel="stylesheet" href="Css/media.css" />
     <link rel="stylesheet" href="Css/enhancements.css" />
     <link rel="icon" type="image/png" href="image/favicon.png" />
   </head>
