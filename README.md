@@ -1,62 +1,61 @@
 # Mealify
 
-Responsive restaurant landing page built with HTML, CSS and JavaScript.
+A restaurant landing page: chefs, a menu, a gallery, a table-booking section, a contact form and a
+newsletter.
+
+The page started as a static assignment — one `index.html` with a CSS folder and a script, and two
+demo forms that validated and then said "this is not connected to a server". It is now an Angular app
+with an API behind it: the menu is read from the database, and the contact form and the newsletter
+store what people send.
+
+## What is here
+
+| Path | What it is |
+| --- | --- |
+| `api/` | ASP.NET Core (.NET 11) API: the menu, the contact form, the newsletter, health. |
+| `web/` | Angular 22 app: the same page, built from the original design. |
+| `api.Tests/` | xUnit tests for the API, run against the real app in process. |
+| `index.html`, `Css/`, `image/`, `js/`, `webfonts/` | The original static page, kept for reference. The app does not use them. |
+
+## Live
+
+- App: https://mealify-ng.onrender.com
+- API: https://mealify-api-r9qq.onrender.com (`/api/health` reports the database, not just a 200)
+
+## Endpoints
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `GET` | `/api/menu` | the dishes: slug, name, description, image, category |
+| `GET` | `/api/menu/{slug}` | one dish |
+| `POST` | `/api/contact` | stores a contact message; validated on the server |
+| `POST` | `/api/newsletter` | stores a subscriber; a repeat address is reported, not duplicated |
+| `GET` | `/api/health` | 200 with the storage line when the database answers, 503 when it does not |
+
+Every answer carries an `X-Request-Id` header, and every failure is an RFC 9457 problem document whose
+`traceId` is that same value — so a message a visitor sees ends with a reference that matches one line
+in the API log.
 
 ## Run locally
 
-1. Extract the ZIP file.
-2. Open the `assignment-5-mealify` folder in VS Code.
-3. Open `index.html` in your browser, or use the **Live Server** extension in VS Code and choose **Open with Live Server**.
+```bash
+# API: with no DATABASE_URL it uses SQLite, so a local run needs no database server
+cd api && dotnet run
 
-## Features
+# app, on http://localhost:4200
+cd web && npm ci && npm start
+```
 
-- Animated hero/header entrance and floating food image.
-- Light/dark theme switch with saved preference (`localStorage`).
-- Branded loading screen with a slow-network fallback.
-- Responsive layout and smooth in-page navigation.
-- Video button opens a relevant YouTube food-preparation video search in a new tab.
-- Contact/newsletter demo forms validate and show feedback. They are front-end only and need a backend or form service to actually send messages.
+The app has no runtime configuration: it reads its API address from
+`web/src/environments/environment.ts`, which points at the deployed API. Point `apiUrl` at your own
+API (`http://localhost:5000` with the defaults above) to develop against it.
 
-## Publish with GitHub Pages
+## Tests
 
-1. Sign in to GitHub and create a **new public repository** (for example, `mealify-website`).
-2. Extract this ZIP, open the project folder in VS Code, then open **Terminal → New Terminal**.
-3. Run these commands from inside the `assignment-5-mealify` folder:
+```bash
+dotnet test api.Tests/Mealify.Api.Tests.csproj   # API, against the real app
+cd web && npx ng test --watch=false              # Angular specs
+```
 
-   ```bash
-   git init
-   git add .
-   git commit -m "Fix and enhance Mealify website"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/mealify-website.git
-   git push -u origin main
-   ```
-
-   Replace `YOUR-USERNAME` with your GitHub username and use your repository's actual URL.
-4. On GitHub, open the repository → **Settings → Pages**.
-5. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then click **Save**.
-6. Wait for the Pages deployment to finish. Your site will be available at:
-   `https://YOUR-USERNAME.github.io/mealify-website/`
-
-Keep `index.html`, `Css`, `image`, `webfonts`, and `js` together in the repository so all relative paths continue to work.
-
-## Rate limiting
-
-The two endpoints that write (`POST /api/contact`, `POST /api/newsletter`) share one fixed window of ten
-requests in ten minutes per address. The eleventh answers 429 with a `Retry-After` header and a problem
-document, and the refused request stores nothing.
-`The_eleventh_write_in_ten_minutes_is_refused_and_stores_nothing` proves it by counting the table after
-the refusal, not by reading the status code alone.
-
-The README previously said the limiter "does not trip". That was wrong about this project: the limiter
-worked, but no refusal carried `Retry-After`, and the probe that produced the claim had been aimed at
-the Weather project's forecast endpoint, which had no limit attached. Both halves are fixed, and the
-missing header is now set in `OnRejected` where it can be read and tested.
-
-### The bucket was shared by everyone
-
-The first version keyed the limiter on the connection's address, which behind Cloudflare is the edge
-rather than the visitor, so all visitors shared one budget of ten writes. The key is now
-`CF-Connecting-IP`, with the first `X-Forwarded-For` hop as the fallback, and
-`One_caller_exhausting_the_limit_does_not_refuse_another` proves one caller's exhausted budget does
-not refuse another.
+GitHub Actions runs both on every push (`.github/workflows/ci.yml`, with warnings as errors), plus a
+check that the original page's scripts still parse.
