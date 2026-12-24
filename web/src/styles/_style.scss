@@ -1,3 +1,10 @@
+@use 'tokens' as t;
+
+// Moved out of public/Css, where it was loaded verbatim by index.html: not compiled, not
+// minified, and in media.css's case loaded twice to win the cascade. The order it was
+// loaded in is the order the partials are imported in styles.scss, so the cascade is the
+// same without the second request.
+
 body {
   margin: 0;
 }
@@ -24,7 +31,7 @@ h3 {
   font-weight: 700;
 }
 .bg-silver {
-  background-color: #eeeeee;
+  background-color: t.$silver;
 }
 
 .bg-black {
@@ -61,7 +68,7 @@ h3 {
   font-weight: 700;
 }
 .logo a span {
-  color: #ce1212;
+  color: t.$accent;
 }
 
 .links ul {
@@ -113,29 +120,29 @@ h3 {
   font-size: 65px;
   font-weight: 700;
   margin: 0;
-  color: #37373f;
+  color: t.$heading;
 }
 .header .content p {
   font-size: 16px;
   font-weight: 400;
-  color: #37373f;
+  color: t.$heading;
 }
 .header .content .anchor {
   padding: 30px 0;
 }
 
 .header .content a {
-  background-color: #ce1212;
+  background-color: t.$accent;
   margin-right: 30px;
   padding: 10px 20px;
   border-radius: 30px;
   font-size: 15px;
   text-decoration: none;
-  color: #fff;
+  color: t.$paper;
   transition: background-color 0.5s;
 }
 .header .content a:hover {
-  background-color: #e61414;
+  background-color: t.$accent-hover;
 }
 
 .chefs .container {
@@ -149,12 +156,12 @@ h3 {
 }
 
 .bachground {
-  background-color: #fff;
+  background-color: t.$paper;
   border-radius: 10px;
 }
 
 .chefs .container p span {
-  color: #cf1717;
+  color: t.$accent-dark;
 }
 
 .container-chefs .item-chefs {
@@ -245,7 +252,7 @@ h3 {
 }
 
 .gallery .container p span {
-  color: #cf1717;
+  color: t.$accent-dark;
 }
 .gallery .container .parent-item {
   display: flex;
@@ -267,7 +274,7 @@ h3 {
 .gallery .container .inner .caption {
   background-color: rgba(0, 0, 0, 0.5);
 
-  color: #fff;
+  color: t.$paper;
   position: absolute;
   top: 0;
   right: 0;
@@ -299,7 +306,7 @@ h3 {
   font-family: "Inter", sans-serif;
   font-size: 24px;
   font-weight: 700;
-  color: #fff;
+  color: t.$paper;
 }
 .gallery .container .inner .caption p {
   margin: 0;
@@ -316,7 +323,7 @@ h3 {
 }
 
 .contact .container p.vip-p span {
-  color: #d22626;
+  color: t.$accent-alt;
 }
 
 .contact .container .map iframe {
@@ -333,7 +340,7 @@ h3 {
 }
 
 .background-contact {
-  background-color: #f5f5f5;
+  background-color: t.$soft;
   display: flex;
   flex-flow: row nowrap;
   justify-content: space-evenly;
@@ -345,28 +352,28 @@ h3 {
   padding-left: 10px;
 }
 .background-contact .icon {
-  background-color: #ce1212;
+  background-color: t.$accent;
   border-radius: 50%;
 }
 .background-contact .icon .fa-map {
   padding: 20px;
 
-  color: #fff;
+  color: t.$paper;
 }
 .background-contact .icon .fa-envelope {
   padding: 20px;
 
-  color: #fff;
+  color: t.$paper;
 }
 .background-contact .icon .fa-phone {
   padding: 20px;
 
-  color: #fff;
+  color: t.$paper;
 }
 .background-contact .icon .fa-share-nodes {
   padding: 20px;
 
-  color: #fff;
+  color: t.$paper;
 }
 .background-contact .icon-caption {
   text-align: start;
@@ -394,7 +401,7 @@ h3 {
 
 .form {
   padding: 10px 0px;
-  background-color: #fff;
+  background-color: t.$paper;
 }
 .form div form {
   display: flex;
@@ -426,12 +433,12 @@ h3 {
 
   border-radius: 30px;
   align-self: center;
-  background-color: #ce1212;
-  color: #fff;
+  background-color: t.$accent;
+  color: t.$paper;
   transition: background-color 0.5s;
 }
 .form button:hover {
-  background-color: #e61414;
+  background-color: t.$accent-hover;
 }
 
 .bg {
@@ -440,7 +447,7 @@ h3 {
 
 .end .container {
   text-align: start;
-  color: #fff;
+  color: t.$paper;
 }
 .end .container {
   font-family: "Open Sans", sans-serif;
@@ -461,7 +468,7 @@ h3 {
   font-weight: 700;
 }
 .end .container .social .social-logo h2 span {
-  color: #ce1212;
+  color: t.$accent;
 }
 
 .end .container .social ul {
@@ -473,17 +480,17 @@ h3 {
 }
 
 .end .container .social ul li a .fa-twitter {
-  color: #fff;
+  color: t.$paper;
 }
 .end .container .social ul li a .fa-facebook-f {
-  color: #fff;
+  color: t.$paper;
 }
 
 .end .container .social ul li a .fa-instagram {
-  color: #fff;
+  color: t.$paper;
 }
 .end .container .social ul li a .fa-linkedin {
-  color: #fff;
+  color: t.$paper;
 }
 .end .container .contact h3 {
   text-align: start;
@@ -501,14 +508,14 @@ h3 {
 }
 .end .container .contact .subscribe div form button {
   padding: 15px 10px;
-  background-color: #ce1212;
+  background-color: t.$accent;
   border: 0;
-  color: #fff;
+  color: t.$paper;
   font-size: 17px;
   transition: background-color 0.5s;
 }
 .end .container .contact .subscribe div form button:hover {
-  background-color: #e61414;
+  background-color: t.$accent-hover;
 }
 .end .container .contact .subscribe div form button .fa-envelope {
   margin-right: 5px;
@@ -536,7 +543,7 @@ h3 {
 .end .container .contact .end-links ul li a {
   padding: 5px;
   text-decoration: none;
-  color: #fff;
+  color: t.$paper;
 }
 .end .container .location h3 {
   text-align: start;
@@ -548,19 +555,19 @@ h3 {
 }
 .end .container .location ul li .fa-location-dot {
   padding: 0 10px 10px 0;
-  color: #ce1212;
+  color: t.$accent;
 }
 .end .container .location ul li .fa-envelope {
   padding: 0 10px 10px 0;
-  color: #ce1212;
+  color: t.$accent;
 }
 .end .container .location ul li .fa-phone {
   padding: 0 10px 10px 0;
-  color: #ce1212;
+  color: t.$accent;
 }
 .end .container .location ul li a {
   text-decoration: none;
-  color: #fff;
+  color: t.$paper;
 }
 
 
