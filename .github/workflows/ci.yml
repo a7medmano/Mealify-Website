@@ -1,0 +1,29 @@
+name: CI
+
+# No build step, so this is the only thing a push runs: the reference log's tests. They exist because
+# the failure that matters on this page is silent - a blocked localStorage used to throw on the first
+# line of the page script and take every handler below it with it.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Reference log tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test
+        run: npm test
+      - name: The page's scripts parse
+        run: node --check js/main.js && node --check js/problem.js
