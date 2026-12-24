@@ -63,6 +63,9 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
+// First: every request gets an id, and every answer says what it was.
+app.UseRequestId();
+
 app.UseProblemResponses();
 app.UseRouting();
 
