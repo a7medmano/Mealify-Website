@@ -20,6 +20,16 @@
     return PREFIX + '-' + seconds + '-' + noise;
   }
 
+  // Reading the property itself can throw (a browser that blocks storage raises a SecurityError
+  // on the getter), so the read has to be guarded before usableStorage can probe the object.
+  function defaultStorage() {
+    try {
+      return root ? root.localStorage : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   function usableStorage(candidate) {
     try {
       if (!candidate) return null;
@@ -52,7 +62,7 @@
       message: String(message || 'no detail')
     };
 
-    var storage = options.storage === undefined ? usableStorage(root && root.localStorage) : options.storage;
+    var storage = options.storage === undefined ? usableStorage(defaultStorage()) : options.storage;
     if (storage) {
       try {
         var kept = recent(storage);
@@ -90,3 +100,4 @@
 
   return { KEY: KEY, LIMIT: LIMIT, PREFIX: PREFIX, mint: mint, record: record, recent: recent, install: install };
 });
+
