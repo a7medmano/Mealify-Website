@@ -106,3 +106,22 @@ test('recording with no storage at all still works and still gives a reference',
     console.error = originalError;
   }
 });
+
+test('a browser that blocks storage still produces a reference instead of throwing', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get() { throw new DOMException('Access to storage is not allowed from this context.', 'SecurityError'); }
+  });
+  try {
+    delete require.cache[require.resolve('../js/problem.js')];
+    const Blocked = require('../js/problem.js');
+    const entry = Blocked.record('theme', 'storage refused the read', { console: false });
+    assert.match(entry.reference, /^MF-[0-9A-Z]+-[0-9A-Z]{4}$/);
+    assert.equal(entry.where, 'theme');
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    else delete globalThis.localStorage;
+    delete require.cache[require.resolve('../js/problem.js')];
+  }
+});
